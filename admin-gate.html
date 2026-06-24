@@ -1,0 +1,66 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrintPanther Admin | Access Authentication Gate</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gray-950 text-gray-100 font-sans antialiased min-h-screen flex flex-col justify-center items-center px-6">
+
+    <div class="max-w-md w-full bg-gray-900 border border-gray-800 p-8 rounded-2xl shadow-2xl space-y-6">
+        <div class="text-center space-y-2">
+            <div class="bg-purple-600 text-black font-black w-12 h-12 rounded-xl text-2xl tracking-wider flex items-center justify-center mx-auto shadow-md">PP</div>
+            <h2 class="text-2xl font-black tracking-tight">System Identity Challenge</h2>
+            <p class="text-xs text-gray-400">Provide administrative access token configurations to interface over local control nodes.</p>
+        </div>
+
+        <form onsubmit="challengeAdminGateway(event)" class="space-y-4 text-xs font-mono">
+            <div>
+                <label class="block uppercase text-gray-400 font-bold tracking-wider mb-1.5">Master Gate Password</label>
+                <input type="password" id="gate-pass" required placeholder="••••••••••••" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-3.5 text-gray-100 focus:border-purple-500 outline-none text-center text-sm font-sans tracking-widest">
+            </div>
+            <button type="submit" class="w-full bg-purple-600 hover:bg-purple-700 text-black font-black p-3.5 rounded-xl text-xs uppercase tracking-wider transition font-sans cursor-pointer">
+                Unlock Control Interface Terminal 🔓
+            </button>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.43.4/dist/umd/supabase.js"></script>
+    <script>
+        const SUPABASE_URL = "https://uvwbanlclvztessbyedp.supabase.co"; 
+        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2d2JhbmxjbHZ6dGVzc2J5ZWRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3MDAwNTgsImV4cCI6MjA5NzI3NjA1OH0.AGpmUKEhYXYwugKTfY1edVB58g_CU0NobTv-g5bsuqs";
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        async function challengeAdminGateway(e) {
+            e.preventDefault();
+            const attemptedPass = document.getElementById('gate-pass').value;
+
+            try {
+                const { data: configMatch, error } = await supabase
+                    .from('system_config')
+                    .select('value')
+                    .eq('key', 'admin_password')
+                    .single();
+
+                if (error || !configMatch) {
+                    alert("Initialization error querying administrative credential settings definitions.");
+                    return;
+                }
+
+                if (attemptedPass === configMatch.value) {
+                    // Generate authentication session proof token mapping safely
+                    localStorage.setItem('printpanther_session_token', btoa(attemptedPass));
+                    // Safely direct into fulfillment pipeline view ledger
+                    window.location.href = "testadmin.html";
+                } else {
+                    alert("🚫 Identity verification challenge failure: Secure access refused.");
+                    document.getElementById('gate-pass').value = '';
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+    </script>
+</body>
+</html>

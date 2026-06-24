@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrintPanther Admin | Orders Queue</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.43.4/dist/umd/supabase.js"></script>
+    <script>
+        // Security Gate Session Rule Token Middleware Interceptor
+        if (!localStorage.getItem('printpanther_session_token')) {
+            window.location.href = "admin-gate.html";
+        }
+    </script>
+</head>
+<body class="bg-gray-950 text-gray-100 font-sans antialiased min-h-screen flex flex-col justify-between">
+
+    <header class="bg-gray-900 border-b border-purple-950 px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+            <div class="bg-purple-600 text-black font-black p-2 rounded-lg text-xl tracking-wider">PP</div>
+            <div>
+                <span class="text-2xl font-extrabold bg-gradient-to-r from-purple-400 to-purple-600 bg-clip-text text-transparent">PrintPanther Control</span>
+                <p class="text-xs text-purple-400 font-bold tracking-wider uppercase">Live Fulfillment Pipeline</p>
+            </div>
+        </div>
+        <nav class="flex items-center space-x-6 text-sm font-medium">
+            <a href="testadmin.html" class="text-purple-400 font-bold">Orders Pipeline</a>
+            <a href="admin-catalog.html" class="hover:text-purple-400 transition">Manage Products</a>
+            <a href="admin-materials.html" class="hover:text-purple-400 transition">Manage Materials</a>
+            <a href="admin-analytics.html" class="hover:text-purple-400 transition">Business Analytics</a>
+            <button onclick="localStorage.removeItem('printpanther_session_token'); window.location.href='admin-gate.html';" class="text-xs text-red-400 font-bold bg-red-950/20 px-2.5 py-1 rounded border border-red-900 cursor-pointer hover:bg-red-900 hover:text-black transition">Lock Console</button>
+        </nav>
+    </header>
+
+    <main class="py-12 px-6 max-w-7xl mx-auto space-y-6 flex-grow w-full">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-gray-900 p-6 rounded-2xl border border-gray-800">
+            <div>
+                <h2 class="text-2xl font-black">Manufacturing Pipeline Ledger</h2>
+                <p class="text-gray-400 text-xs mt-0.5">Track items, modify costs/weights on custom prints, or dispatch status gates.</p>
+            </div>
+            <div class="flex gap-2 text-xs font-bold font-mono">
+                <select id="filter-type" onchange="loadOrdersQueue()" class="bg-gray-950 border border-gray-800 text-gray-300 rounded-lg p-2 focus:border-purple-500 outline-none cursor-pointer">
+                    <option value="ALL">All Categories</option>
+                    <option value="catalog">Standard Catalog Only</option>
+                    <option value="custom">STL Custom Requests Only</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden shadow-xl">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-gray-950 text-gray-400 uppercase text-[9px] tracking-wider border-b border-gray-800 font-mono">
+                            <th class="p-4">Customer Details</th>
+                            <th class="p-4">Category</th>
+                            <th class="p-4">Blueprint Specification</th>
+                            <th class="p-4">Production Weight Mass</th>
+                            <th class="p-4">COGS (Filament Costs)</th>
+                            <th class="p-4">Invoice Price Tag</th>
+                            <th class="p-4">Operational Status</th>
+                            <th class="p-4 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders-rows" class="divide-y divide-gray-800/60 font-medium">
+                        <tr><td colspan="8" class="p-8 text-center text-gray-500 italic">Connecting to structural hardware registers...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-gray-900/40 border-t border-gray-900 px-6 py-4 text-center text-gray-600 text-[11px] font-mono w-full">
+        <p>© 2026 PrintPanther Core Module Operations Queue Network Array.</p>
+    </footer>
+
+    <script>
+        const SUPABASE_URL = "https://uvwbanlclvztessbyedp.supabase.co"; 
+        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2d2JhbmxjbHZ6dGVzc2J5ZWRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3MDAwNTgsImV4cCI6MjA5NzI3NjA1OH0.AGpmUKEhYXYwugKTfY1edVB58g_CU0NobTv-g5bsuqs";
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        async function loadOrdersQueue() {
+            const selectedFilter = document.getElementById('filter-type').value;
+            let query = supabase.from('orders').select('*').order('created_at', { ascending: false });
+            
+            if (selectedFilter !== "ALL") {
+                query = query.eq('type', selectedFilter);
+            }
+
+            const { data: orders, error } = await query;
+            if (error) {
+                console.error("Queue tracking fetch failure:", error);
+                return;
+            }
+
+            const tbody = document.getElementById('orders-rows');
+            tbody.innerHTML = '';
+
+            if (!orders || orders.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-gray-500 italic">No tracking assets matched current pipeline criteria filter states.</td></tr>`;
+                return;
+            }
+
+            orders.forEach(order => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-gray-850/30 transition-colors border-b border-gray-900/60";
+
+                let categoryTagColor = "bg-purple-950 text-purple-300 border-purple-800";
+                if (order.type === "custom") categoryTagColor = "bg-amber-950 text-amber-300 border-amber-800";
+
+                let itemDisplayContent = order.item || 'Undefined Asset';
+                if (itemDisplayContent.startsWith("Uploaded File URL: ")) {
+                    const rawUrl = itemDisplayContent.replace("Uploaded File URL: ", "");
+                    itemDisplayContent = `<a href="${rawUrl}" target="_blank" class="text-purple-400 hover:underline font-mono text-[10px] bg-purple-950/40 px-2 py-1 rounded border border-purple-900 block max-w-[200px] text-center truncate">📥 Open Custom File</a>`;
+                } else if (itemDisplayContent.startsWith("STL Link: ")) {
+                    const rawUrl = itemDisplayContent.replace("STL Link: ", "");
+                    itemDisplayContent = `<a href="${rawUrl}" target="_blank" class="text-blue-400 hover:underline font-mono text-[10px] bg-blue-950/40 px-2 py-1 rounded border border-blue-900 block max-w-[200px] text-center truncate">🔗 Source URL Link</a>`;
+                } else {
+                    itemDisplayContent = `<span class="block max-w-[200px] truncate font-bold text-gray-200" title="${itemDisplayContent}">${itemDisplayContent}</span>`;
+                }
+
+                // Logic check: Catalog rows shouldn't allow raw inline editing of standard spec properties
+                const isCatalogAssetItem = order.type === 'catalog';
+                const inputDisabledStyleAttr = isCatalogAssetItem ? 'disabled class="w-16 bg-transparent text-gray-500 font-mono text-xs outline-none text-center font-bold"' : 'class="w-16 bg-black border border-gray-800 text-gray-200 rounded p-1 font-mono text-xs text-center focus:border-purple-500 outline-none"';
+
+                tr.innerHTML = `
+                    <td class="p-4 space-y-0.5">
+                        <p class="font-bold text-gray-200 text-sm">${order.name}</p>
+                        <p class="text-gray-400 font-mono text-[10px]">Locker: ${order.locker} | ${order.email}</p>
+                        <p class="text-gray-500 text-[10px]">Rep: ${order.referral || 'None'}</p>
+                    </td>
+                    <td class="p-4">
+                        <span class="px-2 py-0.5 rounded border uppercase tracking-wider text-[9px] font-bold font-mono ${categoryTagColor}">
+                            ${order.type}
+                        </span>
+                    </td>
+                    <td class="p-4">${itemDisplayContent}</td>
+                    <td class="p-4 font-mono text-center">
+                        <div class="flex items-center justify-center space-x-1">
+                            <input type="number" value="${order.weight_grams || 0}" ${inputDisabledStyleAttr} onchange="updateProductionMetricRecord(${order.id}, 'weight_grams', this.value)">
+                            <span class="text-[10px] text-gray-500 font-bold font-sans">g</span>
+                        </div>
+                    </td>
+                    <td class="p-4 font-mono text-center">
+                        <div class="flex items-center justify-center space-x-0.5 text-red-400 font-bold">
+                            <span>$</span>
+                            <input type="number" step="0.01" value="${parseFloat(order.cogs_cost || 0).toFixed(2)}" ${inputDisabledStyleAttr} onchange Eagle tracking update updateProductionMetricRecord(${order.id}, 'cogs_cost', this.value)">
+                        </div>
+                    </td>
+                    <td class="p-4 font-mono font-bold text-green-400 text-sm">
+                        <div class="flex items-center space-x-1 justify-start">
+                            <span>$</span>
+                            <input type="number" step="0.01" value="${parseFloat(order.price || 0).toFixed(2)}" 
+                                onchange="updateProductionMetricRecord(${order.id}, 'price', this.value)" 
+                                class="w-20 bg-black border border-gray-800 text-green-400 rounded p-1 font-mono text-xs text-center focus:border-green-500 outline-none">
+                        </div>
+                    </td>
+                    <td class="p-4">
+                        <select onchange="updateOrderStatus(${order.id}, this.value)" class="bg-gray-950 border border-gray-800 rounded p-1.5 font-bold font-mono text-[11px] text-gray-300 focus:border-purple-500 outline-none cursor-pointer">
+                            <option value="Received" ${order.status === 'Received' ? 'selected' : ''}>Received</option>
+                            <option value="Pending Quote" ${order.status === 'Pending Quote' ? 'selected' : ''}>Pending Quote</option>
+                            <option value="Slicing" ${order.status === 'Slicing' ? 'selected' : ''}>Slicing</option>
+                            <option value="Printing" ${order.status === 'Printing' ? 'selected' : ''}>Printing 🖨️</option>
+                            <option value="Locker Dropped" ${order.status === 'Locker Dropped' ? 'selected' : ''}>Locker Dropped 📦</option>
+                            <option value="Completed" ${order.status === 'Completed' ? 'selected' : ''}>Completed ✅</option>
+                        </select>
+                    </td>
+                    <td class="p-4 text-right">
+                        <button onclick="clearOrderRow(${order.id})" class="text-gray-600 hover:text-red-400 font-bold px-2 py-1 transition-colors cursor-pointer">Wipe</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function updateOrderStatus(id, newStatus) {
+            const { error } = await supabase.from('orders').update({ status: newStatus }).eq('id', id);
+            if (error) alert("Status modification error.");
+        }
+
+        async function updateProductionMetricRecord(orderId, fieldKey, rawValue) {
+            const parsedVal = parseFloat(rawValue || 0);
+            if (isNaN(parsedVal)) return;
+
+            const updateBlock = {};
+            updateBlock[fieldKey] = parsedVal;
+
+            const { error } = await supabase.from('orders').update(updateBlock).eq('id', orderId);
+            if (error) alert("Database write rejected by schema locks.");
+        }
+
+        async function clearOrderRow(id) {
+            if (confirm("Permanently wipe this order out of execution logs?")) {
+                const { error } = await supabase.from('orders').delete().eq('id', id);
+                if (!error) loadOrdersQueue();
+            }
+        }
+
+        loadOrdersQueue();
+    </script>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrintPanther Admin | Material Management</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gray-950 text-gray-100 font-sans antialiased min-h-screen flex flex-col justify-between">
+
+    <header class="bg-gray-900 border-b border-purple-950 px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+            <div class="bg-purple-600 text-black font-black p-2 rounded-lg text-xl tracking-wider">PP</div>
+            <div>
+                <span class="text-2xl font-extrabold bg-gradient-to-r from-purple-400 to-purple-600 bg-clip-text text-transparent">PrintPanther Console</span>
+                <p class="text-xs text-purple-400 font-bold tracking-wider uppercase">Material Stock Registry</p>
+            </div>
+        </div>
+        <nav class="flex items-center space-x-6 text-sm font-medium">
+            <a href="testadmin.html" class="hover:text-purple-400 transition">Orders Pipeline</a>
+            <a href="admin-catalog.html" class="hover:text-purple-400 transition">Manage Products</a>
+            <a href="admin-materials.html" class="text-purple-400 font-bold">Manage Materials</a>
+            <a href="admin-analytics.html" class="hover:text-purple-400 transition">Business Analytics</a>
+            <a href="index.html" class="text-xs bg-gray-800 hover:bg-gray-700 px-3 py-1.5 rounded transition">Live Site</a>
+        </nav>
+    </header>
+
+    <main class="py-12 px-6 max-w-7xl w-full mx-auto grid lg:grid-cols-12 gap-8 items-start flex-grow">
+        
+        <section class="lg:col-span-4 bg-gray-900 border border-gray-800 p-6 rounded-2xl space-y-4">
+            <div>
+                <h3 class="font-black text-lg text-purple-400">Register Filament Stock</h3>
+                <p class="text-xs text-gray-400 mt-0.5">Introduce new hardware spools with explicit dynamic pricing multipliers.</p>
+            </div>
+
+            <div class="space-y-4 text-xs">
+                <div>
+                    <label class="block uppercase tracking-wider font-bold text-gray-400 mb-1 font-mono">Polymer Classification</label>
+                    <select id="form-material" class="w-full bg-gray-950 border border-gray-800 rounded-lg p-2.5 text-gray-200 focus:border-purple-500 outline-none">
+                        <option value="PLA">PLA Matrix</option>
+                        <option value="PETG">PETG Compound</option>
+                        <option value="TPU">TPU Elastic</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block uppercase tracking-wider font-bold text-gray-400 mb-1 font-mono">Color Designation Label</label>
+                    <input type="text" id="form-color-name" placeholder="e.g., Silk Quantum Blue" class="w-full bg-gray-950 border border-gray-800 rounded-lg p-2.5 text-gray-200 focus:border-purple-500 outline-none">
+                </div>
+
+                <div>
+                    <label class="block uppercase tracking-wider font-bold text-gray-400 mb-1 font-mono">Hex Tone Representation</label>
+                    <input type="text" id="form-hex" placeholder="e.g., #3b82f6" class="w-full bg-gray-950 border border-gray-800 rounded-lg p-2.5 text-gray-200 font-mono focus:border-purple-500 outline-none">
+                </div>
+
+                <div>
+                    <label class="block uppercase tracking-wider font-bold text-gray-400 mb-1 font-mono">Initial Net Mass (Grams)</label>
+                    <input type="number" id="form-weight" value="1000" min="0" class="w-full bg-gray-950 border border-gray-800 rounded-lg p-2.5 text-gray-200 font-mono focus:border-purple-500 outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 p-3 bg-black/40 rounded-xl border border-gray-800/80">
+                    <div>
+                        <label class="block uppercase tracking-wider font-bold text-purple-400 mb-1 font-mono text-[10px]">Cost/Gram ($)</label>
+                        <input type="number" id="form-cost" value="0.0200" step="0.0001" min="0" class="w-full bg-gray-950 border border-gray-800 rounded-lg p-2 text-gray-200 font-mono focus:border-purple-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block uppercase tracking-wider font-bold text-purple-400 mb-1 font-mono text-[10px]">Retail/Gram ($)</label>
+                        <input type="number" id="form-retail" value="0.0600" step="0.0001" min="0" class="w-full bg-gray-950 border border-gray-800 rounded-lg p-2 text-gray-200 font-mono focus:border-purple-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button onclick="commitNewFilamentEntryRow()" class="w-full bg-purple-600 hover:bg-purple-700 text-black font-black p-3 rounded-xl transition text-xs tracking-wider uppercase cursor-pointer">
+                        Add Spool to Active Inventory Matrix
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="lg:col-span-8 bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-gray-850 border-b border-gray-800">
+                <h3 class="font-bold text-lg">Active Material Stock Shelf</h3>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-gray-950 text-gray-400 uppercase text-[10px] tracking-wider border-b border-gray-800 font-mono">
+                            <th class="p-4">Color Node Specimen</th>
+                            <th class="p-4">Material Base</th>
+                            <th class="p-4">Cost/Retail (g)</th>
+                            <th class="p-4">Net Weight Allocation</th>
+                            <th class="p-4 text-right">Adjustment Macros</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventory-rows" class="divide-y divide-gray-800/60 text-xs font-mono">
+                        <tr><td colspan="5" class="p-8 text-center text-gray-500 font-sans italic">Loading asset registries...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-900/40 border-t border-gray-900 px-6 py-4 text-center text-gray-600 text-[11px] font-mono">
+        <p>© 2026 PrintPanther Enterprise Administration Workspace Console Instance.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.43.4/dist/umd/supabase.js"></script>
+    <script>
+        const SUPABASE_URL = "https://uvwbanlclvztessbyedp.supabase.co"; 
+        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2d2JhbmxjbHZ6dGVzc2J5ZWRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3MDAwNTgsImV4cCI6MjA5NzI3NjA1OH0.AGpmUKEhYXYwugKTfY1edVB58g_CU0NobTv-g5bsuqs";
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        async function fetchAndRenderMaterialGridRows() {
+            try {
+                const { data: inventoryTableData, error } = await supabase
+                    .from('material_inventory')
+                    .select('*')
+                    .order('material', { ascending: true });
+
+                if (error) throw error;
+
+                const targetContainer = document.getElementById('inventory-rows');
+                targetContainer.innerHTML = '';
+
+                if(!inventoryTableData || inventoryTableData.length === 0) {
+                    targetContainer.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-gray-500 font-sans italic">No materials discovered on tracking system registers.</td></tr>`;
+                    return;
+                }
+
+                inventoryTableData.forEach(spoolItem => {
+                    const row = document.createElement('tr');
+                    row.className = "hover:bg-gray-850/40 transition-colors border-b border-gray-900";
+                    
+                    const isDeficientStock = spoolItem.weight_grams <= 0;
+                    const costVal = parseFloat(spoolItem.cost_per_gram || 0).toFixed(3);
+                    const retailVal = parseFloat(spoolItem.retail_per_gram || 0).toFixed(3);
+
+                    row.innerHTML = `
+                        <td class="p-4 flex items-center space-x-3 font-sans font-bold text-gray-100">
+                            <span class="w-3.5 h-3.5 rounded border border-white/10" style="background-color: ${spoolItem.hex_code}"></span>
+                            <span>${spoolItem.color_name}</span>
+                        </td>
+                        <td class="p-4 text-purple-400 font-bold font-mono">${spoolItem.material}</td>
+                        <td class="p-4 text-gray-400 text-[11px] font-mono">
+                            <span class="text-amber-500">$${costVal}</span> / <span class="text-green-400">$${retailVal}</span>
+                        </td>
+                        <td class="p-4 font-mono">
+                            <span class="font-bold ${isDeficientStock ? 'text-red-500 font-sans italic' : 'text-gray-200'}">${spoolItem.weight_grams}g</span>
+                        </td>
+                        <td class="p-4 text-right space-x-1 whitespace-nowrap font-sans">
+                            <button onclick="mutateSpoolWeightMetric(${spoolItem.id}, ${spoolItem.weight_grams - 100})" class="bg-gray-950 border border-gray-800 text-gray-400 hover:text-white px-2 py-1 rounded text-[11px] font-bold cursor-pointer font-mono">-100g</button>
+                            <button onclick="mutateSpoolWeightMetric(${spoolItem.id}, ${spoolItem.weight_grams + 100})" class="bg-gray-950 border border-gray-800 text-gray-400 hover:text-white px-2 py-1 rounded text-[11px] font-bold cursor-pointer font-mono">+100g</button>
+                            <button onclick="deleteMaterialSpoolRecord(${spoolItem.id})" class="text-gray-600 hover:text-red-400 text-xs font-bold px-2 py-1 cursor-pointer transition ml-2">Delete</button>
+                        </td>
+                    `;
+                    targetContainer.appendChild(row);
+                });
+            } catch (err) {
+                console.error("Grid Load Error Context Exception:", err);
+            }
+        }
+
+        async function mutateSpoolWeightMetric(rowId, updatedTargetValue) {
+            const clampedCleanValue = Math.max(0, updatedTargetValue);
+            try {
+                const { error } = await supabase
+                    .from('material_inventory')
+                    .update({ weight_grams: clampedCleanValue })
+                    .eq('id', rowId);
+
+                if (error) throw error;
+                fetchAndRenderMaterialGridRows();
+            } catch (failErr) {
+                console.error(failErr);
+            }
+        }
+
+        async function commitNewFilamentEntryRow() {
+            const material = document.getElementById('form-material').value;
+            const colorName = document.getElementById('form-color-name').value.trim();
+            const hexCode = document.getElementById('form-hex').value.trim() || "#ffffff";
+            const weight_grams = parseInt(document.getElementById('form-weight').value) || 0;
+            const cost_per_gram = parseFloat(document.getElementById('form-cost').value) || 0.0200;
+            const retail_per_gram = parseFloat(document.getElementById('form-retail').value) || 0.0600;
+
+            if (!colorName) {
+                alert("Please explicitly define a text color name label descriptor.");
+                return;
+            }
+
+            try {
+                const { error } = await supabase
+                    .from('material_inventory')
+                    .insert([{ 
+                        material, 
+                        color_name: colorName, 
+                        hex_code: hexCode, 
+                        weight_grams,
+                        cost_per_gram,
+                        retail_per_gram
+                    }]);
+
+                if (error) throw error;
+
+                document.getElementById('form-color-name').value = '';
+                document.getElementById('form-hex').value = '';
+                document.getElementById('form-weight').value = '1000';
+                fetchAndRenderMaterialGridRows();
+            } catch (failErr) {
+                console.error(failErr);
+                alert("Insertion mapping operation failed database entry checking loops.");
+            }
+        }
+
+        async function deleteMaterialSpoolRecord(rowId) {
+            if (confirm("Evict this spool entity ledger row permanently out of active records?")) {
+                try {
+                    const { error } = await supabase.from('material_inventory').delete().eq('id', rowId);
+                    if (error) throw error;
+                    fetchAndRenderMaterialGridRows();
+                } catch (err) {
+                    console.error(err);
+                }
+            }
+        }
+
+        fetchAndRenderMaterialGridRows();
+    </script>
+</body>
+</html>

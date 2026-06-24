@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrintPanther — Order Tracker Terminal</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --p700:#1a0a40;--p600:#2d1070;--p500:#4a1fa8;--p400:#7c3aed;--p300:#a78bfa;--p200:#c4b5fd;
+  --black:#03020a;--surf:#0a0720;--surf2:#110e2e;--surf3:#191540;
+  --fg:#f0ebff;--fg2:#a89bc8;--fg3:#6b5f88;
+  --bdr:rgba(124,58,237,0.20);--bdr2:rgba(124,58,237,0.40);
+  --star1:rgba(255,255,255,0.9);--star2:rgba(180,160,255,0.7);--neb1:rgba(76,29,180,0.18);--neb2:rgba(139,92,246,0.12);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Space Grotesk',sans-serif;background:var(--black);color:var(--fg);min-height:100vh;line-height:1.6;position:relative;display:flex;flex-direction:column;justify-content:between}
+
+/* ── STAR FIELD & BACKGROUND SYSTEM ── */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(1px 1px at 10% 12%,var(--star1),transparent),
+    radial-gradient(1.5px 1.5px at 23% 45%,var(--star2),transparent),
+    radial-gradient(1px 1px at 38% 8%,var(--star1),transparent),
+    radial-gradient(1px 1px at 52% 71%,var(--star2),transparent),
+    radial-gradient(2px 2px at 65% 22%,var(--star1),transparent),
+    radial-gradient(1px 1px at 77% 55%,var(--star2),transparent),
+    radial-gradient(1.5px 1.5px at 88% 38%,var(--star1),transparent),
+    radial-gradient(1px 1px at 5% 82%,var(--star2),transparent),
+    radial-gradient(1px 1px at 18% 67%,var(--star1),transparent),
+    radial-gradient(2px 2px at 44% 91%,var(--star2),transparent),
+    radial-gradient(1px 1px at 59% 4%,var(--star1),transparent),
+    radial-gradient(1px 1px at 71% 78%,var(--star2),transparent),
+    radial-gradient(1.5px 1.5px at 82% 14%,var(--star1),transparent),
+    radial-gradient(1px 1px at 93% 60%,var(--star2),transparent),
+    radial-gradient(1px 1px at 31% 33%,var(--star1),transparent),
+    radial-gradient(1px 1px at 14% 92%,var(--star2),transparent),
+    radial-gradient(2px 2px at 56% 49%,var(--star1),transparent),
+    radial-gradient(1px 1px at 8% 28%,var(--star2),transparent),
+    radial-gradient(1px 1px at 96% 85%,var(--star1),transparent),
+    radial-gradient(1.5px 1.5px at 42% 17%,var(--star2),transparent),
+    radial-gradient(1px 1px at 73% 95%,var(--star1),transparent),
+    radial-gradient(1px 1px at 85% 6%,var(--star2),transparent),
+    radial-gradient(2px 2px at 27% 74%,var(--star1),transparent),
+    radial-gradient(1px 1px at 62% 62%,var(--star2),transparent),
+    radial-gradient(1px 1px at 48% 37%,var(--star1),transparent);
+}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 70% 40% at 20% 50%,var(--neb1),transparent),
+    radial-gradient(ellipse 50% 60% at 80% 30%,var(--neb2),transparent),
+    radial-gradient(ellipse 60% 30% at 50% 90%,rgba(59,20,140,0.12),transparent);
+}
+
+main,nav,footer{position:relative;z-index:1}
+
+/* ── NAVIGATION FROM THE ORIGINAL FRAMEWORK ── */
+nav{position:sticky;top:0;z-index:100;background:rgba(3,2,10,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--bdr);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px;cursor:pointer;text-decoration:none}
+.logo-icon{width:40px;height:40px;flex-shrink:0;background:var(--p500);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:#03020a;letter-spacing:1px}
+.logo-text{font-size:20px;font-weight:700;letter-spacing:-0.5px;color:var(--fg)}.logo-text span{color:var(--p300)}
+nav ul{list-style:none;display:flex;gap:2rem}
+nav ul a{color:var(--fg2);text-decoration:none;font-size:14px;font-weight:500;cursor:pointer;transition:color .2s}
+nav ul a:hover{color:var(--fg)}
+nav ul a.active{color:var(--p300);font-weight:700}
+
+/* ── TRACKER INTERFACE WRAPPER ── */
+main{flex:1;max-width:620px;width:100%;margin:0 auto;padding:4rem 2rem}
+.ph{text-align:center;margin-bottom:2.5rem}
+.ph h2{font-size:2.5rem;font-weight:700;letter-spacing:-1px}
+.ph h2 span{background:linear-gradient(135deg,#a78bfa 0%,#e0d4ff 45%,#7c3aed 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.ph p{color:var(--fg2);margin-top:.6rem;font-size:0.95rem}
+
+/* ── PANELS & CONTAINERS ── */
+.search-panel{background:var(--surf);border:1px solid var(--bdr);border-radius:16px;padding:1.5rem;margin-bottom:2rem;box-shadow:0 8px 32px rgba(3,2,10,0.5)}
+.search-form{display:flex;gap:0.75rem}
+@media(max-width:480px){.search-form{flex-direction:column}}
+
+.input-field{flex:1;background:var(--surf2);border:1px solid var(--bdr);color:var(--fg);padding:12px 16px;border-radius:10px;font-family:'Space Grotesk',sans-serif;font-size:14px;outline:none;transition:border-color .2s}
+.input-field:focus{border-color:var(--p400)}
+
+.btn-pri{background:linear-gradient(135deg,var(--p500),var(--p400));color:#fff;border:none;padding:12px 24px;border-radius:10px;font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;box-shadow:0 0 20px rgba(124,58,237,0.25);white-space:nowrap}
+.btn-pri:hover{transform:translateY(-1px);box-shadow:0 0 30px rgba(124,58,237,0.45)}
+
+/* ── RESULTS STACK & TIMELINE MODULES ── */
+.results-stack{display:flex;flex-direction:column;gap:1.25rem}
+.record-card{background:var(--surf);border:1px solid var(--bdr);border-radius:14px;padding:1.5rem;transition:all .25s}
+.record-card:hover{border-color:rgba(124,58,237,0.4);transform:translateY(-2px)}
+.record-hd{display:flex;justify-content:between;align-items:flex-start;padding-bottom:1rem;margin-bottom:1rem;border-bottom:1px solid var(--bdr)}
+.record-info{flex:1;min-width:0}
+.record-meta{font-size:11px;color:var(--fg3);font-family:'Space Mono',monospace;letter-spacing:.8px;text-transform:uppercase}
+.record-title{font-size:16px;font-weight:600;margin-top:2px;color:var(--fg)}
+.record-blueprint{font-size:12px;color:var(--fg2);font-family:'Space Mono',monospace;margin-top:2px}
+.record-price{font-family:'Space Mono',monospace;font-size:15px;font-weight:700;color:var(--p300);background:var(--surf2);padding:4px 10px;border-radius:6px;border:1px solid var(--bdr)}
+
+.status-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--fg2)}
+.status-pill{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;padding:6px 14px;border-radius:8px;border:1px solid var(--bdr)}
+
+/* Dynamic Status Colorings */
+.status-pending{background:rgba(245,158,11,0.1);color:#fbbf24;border-color:rgba(245,158,11,0.3)}
+.status-printing{background:rgba(59,130,246,0.1);color:#60a5fa;border-color:rgba(59,130,246,0.3)}
+.status-completed{background:rgba(16,185,129,0.1);color:#34d399;border-color:rgba(16,185,129,0.3)}
+.status-generic{background:var(--surf2);color:var(--p200)}
+
+.notice-pane{text-align:center;padding:2rem 1rem;background:var(--surf);border:1px solid var(--bdr);border-radius:12px;color:var(--fg2);font-size:14px}
+.error-text{color:#f87171;font-family:'Space Mono',monospace}
+.loading-text{color:var(--fg3);font-family:'Space Mono',monospace;font-style:italic}
+
+/* ── FOOTER TERMINAL ELEMENT ── */
+footer{background:rgba(3,2,10,0.6);border-t:1px solid var(--bdr);padding:1.5rem 2rem;text-align:center;font-size:11px;font-family:'Space Mono',monospace;color:var(--fg3);margin-top:auto}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
+    <img src="logo.png" alt="PrintPanther Emblem" style="height: 42px; width: 42px; object-fit: contain; border-radius: 50%;">
+    
+    <div class="logo-text" style="font-size: 20px; font-weight: 700; color: #f0ebff; letter-spacing: -0.5px;">
+        Print<span style="color: #a78bfa;">Panther</span>
+    </div>
+</a>
+  <ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="catalog.html">Catalog</a></li>
+    <li><a href="request.html">Custom Request</a></li>
+    <li><a href="track.html" class="active">Track Order</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="ph">
+    <h2><span>Track Your Prints</span></h2>
+    <p>Track the status of your order. Enter the email used in the order to track.</p>
+  </div>
+
+  <div class="search-panel">
+    <form onsubmit="auditUserOrders(event)" class="search-form">
+      <input type="email" id="search-email" required placeholder="username@k12.ipsd.org" class="input-field">
+      <button type="submit" class="btn-pri">Track!</button>
+    </form>
+  </div>
+
+  <div id="timeline-results" class="results-stack"></div>
+</main>
+
+<footer>
+  <p>© 2026 PrintPanther </p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.43.4/dist/umd/supabase.js"></script>
+<script>
+  const SUPABASE_URL = "https://uvwbanlclvztessbyedp.supabase.co"; 
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2d2JhbmxjbHZ6dGVzc2J5ZWRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3MDAwNTgsImV4cCI6MjA5NzI3NjA1OH0.AGpmUKEhYXYwugKTfY1edVB58g_CU0NobTv-g5bsuqs";
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  async function auditUserOrders(e) {
+    e.preventDefault();
+    const emailInput = document.getElementById('search-email').value.trim().toLowerCase();
+    const resultsPane = document.getElementById('timeline-results');
+    
+    resultsPane.innerHTML = `<div class="notice-pane loading-text">Querying order histories across data arrays...</div>`;
+
+    try {
+      const { data: userOrders, error } = await supabase
+        .from('orders')
+        .select('*')
+        .eq('email', emailInput)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      if (!userOrders || userOrders.length === 0) {
+        resultsPane.innerHTML = `
+          <div class="notice-pane error-text">
+            No active structural configurations verified under that email address registry.
+          </div>`;
+        return;
+      }
+
+      resultsPane.innerHTML = userOrders.map(order => {
+        let pillClass = "status-generic";
+        if (order.status && (order.status.includes("Completed") || order.status.includes("✅"))) {
+          pillClass = "status-completed";
+        } else if (order.status && (order.status.includes("Printing") || order.status.includes("🖨️"))) {
+          pillClass = "status-printing";
+        } else if (order.status && order.status.includes("Pending")) {
+          pillClass = "status-pending";
+        }
+
+        const formattedPrice = parseFloat(order.price || 0).toFixed(2);
+        const itemTitle = order.item || 'Custom Module Specification';
+        const itemType = order.type || 'PLA';
+
+        return `
+          <div class="record-card">
+            <div class="record-hd">
+              <div class="record-info">
+                <span class="record-meta">Sequence Registry Record</span>
+                <h4 class="record-title">${itemTitle}</h4>
+                <p class="record-blueprint">${itemType} Blueprint Module</p>
+              </div>
+              <span class="record-price">$${formattedPrice}</span>
+            </div>
+            <div class="status-row">
+              <span>Fulfillment Gate Status:</span>
+              <span class="status-pill ${pillClass}">${order.status || 'Under Review'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+    } catch (err) {
+      console.error(err);
+      resultsPane.innerHTML = `<div class="notice-pane error-text">Pipeline search connection aborted.</div>`;
+    }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrintPanther — Custom Requests Desk</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.43.4/dist/umd/supabase.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --p700:#1a0a40;--p600:#2d1070;--p500:#4a1fa8;--p400:#7c3aed;--p300:#a78bfa;--p200:#c4b5fd;
+  --black:#03020a;--surf:#0a0720;--surf2:#110e2e;--surf3:#191540;
+  --fg:#f0ebff;--fg2:#a89bc8;--fg3:#6b5f88;
+  --bdr:rgba(124,58,237,0.20);--bdr2:rgba(124,58,237,0.40);
+  --star1:rgba(255,255,255,0.9);--star2:rgba(180,160,255,0.7);--neb1:rgba(76,29,180,0.18);--neb2:rgba(139,92,246,0.12);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Space Grotesk',sans-serif;background:var(--black);color:var(--fg);min-height:100vh;line-height:1.6;position:relative;display:flex;flex-direction:column;justify-content:between}
+
+/* ── STAR FIELD & BACKGROUND SYSTEM ── */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(1px 1px at 12% 15%,var(--star1),transparent),
+    radial-gradient(1.5px 1.5px at 28% 41%,var(--star2),transparent),
+    radial-gradient(1px 1px at 42% 12%,var(--star1),transparent),
+    radial-gradient(1px 1px at 58% 68%,var(--star2),transparent),
+    radial-gradient(2px 2px at 70% 25%,var(--star1),transparent),
+    radial-gradient(1px 1px at 82% 58%,var(--star2),transparent),
+    radial-gradient(1.5px 1.5px at 91% 32%,var(--star1),transparent),
+    radial-gradient(1px 1px at 9% 78%,var(--star2),transparent),
+    radial-gradient(1px 1px at 22% 61%,var(--star1),transparent),
+    radial-gradient(2px 2px at 49% 88%,var(--star2),transparent);
+}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 80% 20%,var(--neb1),transparent),
+    radial-gradient(ellipse 70% 55% at 15% 80%,var(--neb2),transparent);
+}
+
+main,nav,footer{position:relative;z-index:1}
+
+/* ── NAVIGATION ── */
+nav{position:sticky;top:0;z-index:100;background:rgba(3,2,10,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--bdr);padding:0 2rem;display:flex;align-items:center;justify-content:between;height:64px}
+.logo{display:flex;align-items:center;gap:10px;cursor:pointer;text-decoration:none}
+.logo-icon{width:40px;height:40px;flex-shrink:0;background:var(--p500);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:#03020a;letter-spacing:1px}
+.logo-text{font-size:20px;font-weight:700;letter-spacing:-0.5px;color:var(--fg)}.logo-text span{color:var(--p300)}
+nav ul{list-style:none;display:flex;gap:2rem}
+nav ul a{color:var(--fg2);text-decoration:none;font-size:14px;font-weight:500;cursor:pointer;transition:color .2s}
+nav ul a:hover{color:var(--fg)}
+nav ul a.active{color:var(--p300);font-weight:700}
+
+/* ── REQUEST ENGINE LAYOUT WRAPPER ── */
+main{flex:1;max-width:1000px;width:100%;margin:0 auto;padding:4rem 2rem}
+.ph{text-align:center;margin-bottom:2.5rem}
+.ph h2{font-size:2.4rem;font-weight:700;letter-spacing:-1px;line-height:1.2}
+.ph h2 span{background:linear-gradient(135deg,#a78bfa 0%,#f0ebff 50%,#7c3aed 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.ph p{color:var(--fg2);margin-top:.6rem;font-size:0.95rem}
+
+/* ── SIDE BY SIDE COLUMN SYSTEM ── */
+.form-container-row {
+  display: flex;
+  gap: 2rem;
+  align-items: stretch;
+  margin-bottom: 2rem;
+}
+@media(max-width:850px){
+  .form-container-row {
+    flex-direction: column;
+  }
+}
+
+.form-panel-box {
+  flex: 1;
+  background:var(--surf);
+  border:1px solid var(--bdr);
+  border-radius:20px;
+  padding:2rem;
+  box-shadow:0 12px 48px rgba(3,2,10,0.6);
+}
+
+.panel-heading {
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--p300);
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(124,58,237,0.15);
+  padding-bottom: 0.5rem;
+}
+
+.field-grid{display:flex;flex-direction:column;gap:1.25rem}
+
+.field-group{display:flex;flex-direction:column;gap:0.4rem}
+.field-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--fg2)}
+.field-lbl span{color:#f87171}
+.field-lbl-mono{font-family:'Space Mono',monospace;color:var(--p300);font-size:11px}
+
+.input-ctrl{background:var(--surf2);border:1px solid var(--bdr);color:var(--fg);padding:12px 16px;border-radius:10px;font-family:'Space Grotesk',sans-serif;font-size:14px;outline:none;transition:all .2s;width:100%}
+.input-ctrl:focus{border-color:var(--p400);box-shadow:0 0 12px rgba(124,58,237,0.15)}
+.input-ctrl::placeholder{color:var(--fg3)}
+.input-ctrl.mono-text{font-family:'Space Mono',monospace;font-size:13px}
+
+textarea.input-ctrl{resize:vertical;min-height:100px}
+
+/* ── DYNAMIC ASSET PATH SYSTEM ── */
+.toggle-row{display:grid;grid-template-cols:1fr 1fr;gap:0.75rem;margin-bottom:1.25rem}
+.btn-toggle{background:var(--surf2);border:1px solid var(--bdr);color:var(--fg2);padding:12px;border-radius:10px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;transition:all .2s}
+.btn-toggle:hover{color:var(--fg);border-color:var(--bdr2)}
+.btn-toggle.selected{background:linear-gradient(135deg,var(--p600),var(--p500));color:#fff;border-color:var(--p400);box-shadow:0 4px 12px rgba(124,58,237,0.2)}
+
+.hidden{display:none !important}
+
+/* Verification Alert Badges */
+.badge-verified{margin-top:0.6rem;display:inline-flex;align-items:center;gap:6px;font-family:'Space Mono',monospace;font-size:10px;font-weight:700;text-transform:uppercase;color:#34d399;background:rgba(16,185,129,0.1);padding:6px 12px;border-radius:6px;border:1px solid rgba(16,185,129,0.25)}
+.field-hd-row{display:flex;justify-content:space-between;align-items:center}
+.counter-text{font-family:'Space Mono',monospace;font-size:10px;color:var(--fg3)}
+.counter-warning{color:#fbbf24;font-weight:700}
+
+/* Terms Advisory Plate */
+.advisory-box{background:rgba(74,31,168,0.08);border:1px solid rgba(124,58,237,0.25);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:2rem}
+.advisory-title{font-size:12px;font-weight:700;color:var(--p200);text-transform:uppercase;letter-spacing:.8px;margin-bottom:0.5rem}
+.advisory-box p{font-size:12px;color:var(--fg2);margin-bottom:0.3rem}
+
+/* Execution Commit Controls */
+.btn-submit{width:100%;background:linear-gradient(135deg,var(--p500),var(--p400));color:#fff;border:none;padding:16px;border-radius:12px;font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:1px;cursor:pointer;transition:all .25s;box-shadow:0 0 24px rgba(124,58,237,0.25)}
+.btn-submit:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 0 35px rgba(124,58,237,0.45)}
+.btn-submit:disabled{opacity:0.6;cursor:not-allowed}
+
+/* ── FOOTER TERMINAL ELEMENT ── */
+footer{background:rgba(3,2,10,0.6);border-top:1px solid var(--bdr);padding:1.5rem 2rem;text-align:center;font-size:11px;font-family:'Space Mono',monospace;color:var(--fg3);margin-top:auto}
+</style>
+</head>
+<body>
+
+<nav style="position: sticky; top: 0; z-index: 100; background: rgba(3, 2, 10, 0.92); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(124, 58, 237, 0.20); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 64px; font-family: 'Space Grotesk', sans-serif;">
+    <a href="index.html" style="display: flex; align-items: center; gap: 10px; cursor: pointer; text-decoration: none;"> <img src="logo.png" alt="PrintPanther Emblem" style="height: 42px; width: 42px; object-fit: contain; border-radius: 50%;">
+    
+    <div class="logo-text" style="font-size: 20px; font-weight: 700; color: #f0ebff; letter-spacing: -0.5px;">
+        Print<span style="color: #a78bfa;">Panther</span>
+    </div>
+    </a>
+    
+    <ul style="list-style: none; display: flex; gap: 2rem; margin: 0; padding: 0;">
+        <li><a href="index.html" style="color: #a89bc8; text-decoration: none; font-size: 14px; font-weight: 500; transition: color .2s;" onmouseover="this.style.color='#f0ebff'" onmouseout="this.style.color='#a89bc8'">Home</a></li>
+        <li><a href="catalog.html" style="color: #a89bc8; text-decoration: none; font-size: 14px; font-weight: 500; transition: color .2s;" onmouseover="this.style.color='#f0ebff'" onmouseout="this.style.color='#a89bc8'">Catalog</a></li>
+        <li><a href="request.html" style="color: #a78bfa; text-decoration: none; font-size: 14px; font-weight: 700;">Custom Request</a></li>
+        <li><a id="nav-track-link" href="track.html" style="color: #a89bc8; text-decoration: none; font-size: 14px; font-weight: 500; transition: color .2s;" onmouseover="this.style.color='#f0ebff'" onmouseout="this.style.color='#a89bc8'">Track Order</a></li>
+    </ul>
+</nav>
+
+<main>
+  <div class="ph">
+    <div id="view-catalog-stage">
+            
+    <h2><span>Custom Requests</span></h2>
+    <p>Have a custom STL blueprint file or a direct link from Makerworld, Thingiverse, Printables, or Thangs? Drop the details below, and our engineering desk will quote and run your print job.</p>
+  </div>
+
+  <form onsubmit="submitCustomRequest(event)">
+    <div class="form-container-row">
+      
+      <div class="form-panel-box">
+        <div class="panel-heading">Personal Information</div>
+        <div class="field-grid">
+          <div class="field-group">
+            <label class="field-lbl">Your Full Name <span>*</span></label>
+            <input type="text" id="req-name" required placeholder="First & Last Name" class="input-ctrl">
+          </div>
+          <div class="field-group">
+            <label class="field-lbl">School Email Account <span>*</span></label>
+            <input type="email" id="req-email" required placeholder="username@k12.ipsd.org" class="input-ctrl">
+          </div>
+          <div class="field-group">
+            <label class="field-lbl">Crone MS Locker # <span>*</span></label>
+            <input type="text" id="req-locker" required placeholder="e.g., B1113" class="input-ctrl">
+          </div>
+          <div class="field-group">
+            <label class="field-lbl">Who referred you to this site?</label>
+            <input type="text" id="req-referral" placeholder="Salesperson Name (Optional)" class="input-ctrl">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-panel-box">
+        <div class="panel-heading">Item Blueprint Info</div>
+        <div class="field-grid">
+          <div class="field-group">
+            <label class="field-lbl-mono">Select Blueprint Source Delivery System</label>
+            <div class="toggle-row">
+              <button type="button" id="toggle-use-url" onclick="setAssetDeliveryContext('url')" class="btn-toggle selected">Web URL Link</button>
+              <button type="button" id="toggle-use-file" onclick="setAssetDeliveryContext('file')" class="btn-toggle">Upload Local 3D File</button>
+            </div>
+          </div>
+
+          <div id="wrapper-input-url" class="field-group">
+            <label class="field-lbl">3D Blueprint Source Link / URL <span>*</span></label>
+            <input type="url" id="req-url" oninput="detectMakerworldUrl(this.value)" required placeholder="https://www.makerworld.com/thing:XXXXXX" class="input-ctrl mono-text">
+            <div id="makerworld-badge" class="hidden">
+              <div class="badge-verified">✨ MakerWorld asset link verified. Discount active on queue review.</div>
+            </div>
+          </div>
+
+          <div id="wrapper-input-file" class="field-group hidden">
+            <label class="field-lbl">Upload CAD Asset Blueprint File (.stl, .obj, .3mf) <span>*</span></label>
+            <input type="file" id="req-file" accept=".stl,.obj,.3mf" class="input-ctrl mono-text" style="padding: 9px 12px;">
+            <p class="counter-text" style="margin-top: 0.3rem;">Max standard allocation size constraints applied via network array node rules.</p>
+          </div>
+
+          <div class="field-group">
+            <div class="field-hd-row">
+              <label class="field-lbl">Special Slicing Notes & Filament Color Desires</label>
+              <span id="char-counter" class="counter-text">0 / 250 characters</span>
+            </div>
+            <textarea id="req-notes" maxlength="250" oninput="updateNoteCount(this.value)" rows="4" placeholder="List item scale requests, durability performance requirements, or color preference requests..." class="input-ctrl"></textarea>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="advisory-box">
+      <h4 class="advisory-title">Custom Job Conditions:</h4>
+      <p>• Custom submissions enter our review pipeline with an initial base holding value of <span style="color: #fbbf24; font-family: monospace; font-weight: 700;">$0.00</span>.</p>
+      <p>• The manufacturing admin desk team will review your blueprint data, calculate mass metrics, and update your ledger receipt. You will recieve a copy in your email. Once you have confirmed the price, your item will begin printing.</p>
+      <p>• Links from <strong>www.makerworld.com</strong> will receive a priority discount allocation.</p>
+    </div>
+
+    <button type="submit" id="submit-btn" class="btn-submit">Submit Custom Item Request</button>
+  </form>
+</main>
+
+<footer>
+  <p>© 2026 PrintPanther</p>
+</footer>
+
+<script>
+  const SUPABASE_URL = "https://uvwbanlclvztessbyedp.supabase.co"; 
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2d2JhbmxjbHZ6dGVzc2J5ZWRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3IDE3MDAwNTgsImV4cCI6MjA5NzI3NjA1OH0.AGpmUKEhYXYwugKTfY1edVB58g_CU0NobTv-g5bsuqs";
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let activeDeliveryContext = 'url'; 
+
+  // Sync state across routing vectors
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlEmail = urlParams.get('email') || '';
+  if (urlEmail) {
+    const trackNode = document.getElementById('nav-track-link');
+    if(trackNode) trackNode.href = `track.html?email=${encodeURIComponent(urlEmail)}`;
+    document.getElementById('req-email').value = urlEmail;
+  }
+
+  function updateNoteCount(val) {
+    const count = val.length;
+    const indicator = document.getElementById('char-counter');
+    indicator.textContent = `${count} / 250 characters`;
+    if (count >= 230) {
+      indicator.className = "counter-text counter-warning";
+    } else {
+      indicator.className = "counter-text";
+    }
+  }
+
+  function detectMakerworldUrl(val) {
+    const badge = document.getElementById('makerworld-badge');
+    if (val.toLowerCase().includes('makerworld.com')) {
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
+  }
+
+  function setAssetDeliveryContext(contextType) {
+    activeDeliveryContext = contextType;
+    
+    const btnUrl = document.getElementById('toggle-use-url');
+    const btnFile = document.getElementById('toggle-use-file');
+    const wrapUrl = document.getElementById('wrapper-input-url');
+    const wrapFile = document.getElementById('wrapper-input-file');
+    const inputUrl = document.getElementById('req-url');
+    const inputFile = document.getElementById('req-file');
+
+    if (contextType === 'url') {
+      btnUrl.className = "btn-toggle selected";
+      btnFile.className = "btn-toggle";
+      wrapUrl.classList.remove('hidden');
+      wrapFile.classList.add('hidden');
+      inputUrl.required = true;
+      inputFile.required = false;
+    } else {
+      btnUrl.className = "btn-toggle";
+      btnFile.className = "btn-toggle selected";
+      wrapUrl.classList.add('hidden');
+      wrapFile.classList.remove('hidden');
+      inputUrl.required = false;
+      inputFile.required = true;
+    }
+  }
+
+  async function submitCustomRequest(e) {
+    e.preventDefault();
+
+    const submitBtn = document.getElementById('submit-btn');
+    const name = document.getElementById('req-name').value.trim();
+    const email = document.getElementById('req-email').value.trim().toLowerCase();
+    const locker = document.getElementById('req-locker').value.trim();
+    const referral = document.getElementById('req-referral').value.trim() || "Direct Link";
+    const clientNotes = document.getElementById('req-notes').value.trim() || "No extra notes appended.";
+
+    let calculatedItemDescriptor = "";
+
+    submitBtn.disabled = true;
+    submitBtn.innerText = "Transmitting Job Manifest... Stand By 📡";
+
+    try {
+      if (activeDeliveryContext === 'url') {
+        const sourceUrl = document.getElementById('req-url').value.trim();
+        if (!sourceUrl) throw new Error("A link layout tracking destination URL value is missing.");
+        calculatedItemDescriptor = `STL Link: ${sourceUrl}`;
+      } else {
+        const fileFieldNode = document.getElementById('req-file');
+        if (!fileFieldNode.files || fileFieldNode.files.length === 0) {
+          throw new Error("No physical file uploaded onto custom context node input array.");
+        }
+
+        const loadedFile = fileFieldNode.files[0];
+        const scrubbedName = loadedFile.name.replace(/[^a-zA-Z0-9.]/g, "_");
+        const distinctPathString = `${Date.now()}_${scrubbedName}`;
+
+        const { data: storageUploadData, error: storageErr } = await supabase.storage
+          .from('custom-files')
+          .upload(distinctPathString, loadedFile);
+
+        if (storageErr) throw storageErr;
+
+        const { data: routeData } = supabase.storage
+          .from('custom-files')
+          .getPublicUrl(distinctPathString);
+
+        if (!routeData || !routeData.publicUrl) throw new Error("File distribution pipeline rejected address assignment.");
+        calculatedItemDescriptor = `Uploaded File URL: ${routeData.publicUrl}`;
+      }
+
+      const requestPayload = {
+        name: name,
+        locker: locker,
+        email: email,
+        type: "custom",
+        item: calculatedItemDescriptor,
+        material: `Notes: ${clientNotes}`,
+        price: 0.00, 
+        referral: referral,
+        status: "Pending Quote" 
+      };
+
+      const { error: dbInsertError } = await supabase.from('orders').insert([requestPayload]);
+      if (dbInsertError) throw dbInsertError;
+
+      window.location.href = `success.html?email=${encodeURIComponent(email)}`;
+
+    } catch (err) {
+      console.error("Pipeline Exception Trap Trace Details:", err);
+      alert(`❌ Processing Refused: ${err.message || "An unresolved network exception terminated configuration mapping."}`);
+      submitBtn.disabled = false;
+      submitBtn.innerText = "Submit Project Request Line For Review";
+    }
+  }
+</script>
+</body>
+</html>

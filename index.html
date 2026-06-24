@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="google-site-verification" content="RWRgtO1K5CCv425wmsKKJJamxWqivvBez4iYYWExZ1o" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrintPanther | 3D Manufacturing Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --p700: #1a0a40; --p600: #2d1070; --p500: #4a1fa8; --p400: #7c3aed; --p300: #a78bfa; --p200: #c4b5fd;
+            --black: #03020a; --surf: #0a0720; --surf2: #110e2e; --surf3: #191540;
+            --fg: #f0ebff; --fg2: #a89bc8; --fg3: #6b5f88;
+            --bdr: rgba(124, 58, 237, 0.25);
+            --star1: rgba(255, 255, 255, 0.95); --star2: rgba(180, 160, 255, 0.85); --star3: rgba(255, 255, 255, 0.5);
+            --neb1: rgba(76, 29, 180, 0.18); --neb2: rgba(139, 92, 246, 0.12);
+        }
+        
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--black);
+            color: var(--fg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── HEAVY HIGH-DENSITY EXPANDED SPACE STARFIELD ── */
+        body::before {
+            content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+            background:
+                radial-gradient(1px 1px at 10% 12%, var(--star1), transparent),
+                radial-gradient(1.5px 1.5px at 23% 45%, var(--star2), transparent),
+                radial-gradient(1px 1px at 38% 8%, var(--star1), transparent),
+                radial-gradient(1.2px 1.2px at 52% 71%, var(--star2), transparent),
+                radial-gradient(2px 2px at 65% 22%, var(--star1), transparent),
+                radial-gradient(1px 1px at 77% 55%, var(--star2), transparent),
+                radial-gradient(1.5px 1.5px at 88% 38%, var(--star1), transparent),
+                radial-gradient(1px 1px at 5% 82%, var(--star2), transparent),
+                /* Layer 2 Expansion */
+                radial-gradient(1.2px 1.2px at 15% 25%, var(--star3), transparent),
+                radial-gradient(2px 2px at 30% 60%, var(--star1), transparent),
+                radial-gradient(1px 1px at 45% 18%, var(--star2), transparent),
+                radial-gradient(1.5px 1.5px at 60% 85%, var(--star3), transparent),
+                radial-gradient(1px 1px at 72% 15%, var(--star1), transparent),
+                radial-gradient(2.5px 2.5px at 82% 68%, var(--star2), transparent),
+                radial-gradient(1.2px 1.2px at 92% 20%, var(--star3), transparent),
+                radial-gradient(1.5px 1.5px at 5% 40%, var(--star1), transparent);
+        }
+        body::after {
+            content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+            background:
+                radial-gradient(ellipse 70% 40% at 20% 50%, var(--neb1), transparent),
+                radial-gradient(ellipse 50% 60% at 80% 30%, var(--neb2), transparent);
+        }
+
+        /* ── BLOWN-UP 80PX CYBER GRID MATRIX WITH AGGRESSIVE VIGNETTE ── */
+        .cyber-grid-vignette {
+            position: fixed; inset: 0; pointer-events: none; z-index: 0;
+            background-size: 80px 80px;
+            background-image: 
+                linear-gradient(to right, rgba(124, 58, 237, 0.12) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(124, 58, 237, 0.12) 1px, transparent 1px);
+            -webkit-mask-image: radial-gradient(circle 45% at 50% 50%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.5) 45%, rgba(0,0,0,0) 100%);
+            mask-image: radial-gradient(circle 45% at 50% 50%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.5) 45%, rgba(0,0,0,0) 100%);
+        }
+
+        header, main, footer { position: relative; z-index: 1; }
+
+        /* ── CYBERPUNK NAV BAR ── */
+        header {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(3, 2, 10, 0.92);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--bdr);
+            padding: 0 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+        .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; cursor: pointer; }
+        .logo-box { background: var(--p500); color: #fff; font-weight: 900; padding: 6px 10px; border-radius: 6px; font-size: 16px; letter-spacing: 1px; }
+        .logo-text { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; background: linear-gradient(to right, #fff, var(--fg2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        nav { display: flex; gap: 1.5rem; }
+        nav a { color: var(--fg2); text-decoration: none; font-size: 14px; font-weight: 500; transition: color .2s; }
+        nav a:hover { color: var(--p300); }
+        nav a.active { color: var(--p300); font-weight: 700; }
+
+        /* ── LAYOUT SPACE PROPORTIONS ── */
+        main {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem 1.5rem;
+        }
+        .hero-container {
+            max-width: 56rem;
+            width: 100%;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        h1 {
+            font-size: clamp(3rem, 8vw, 5.5rem);
+            font-weight: 700;
+            line-height: 1.05;
+            letter-spacing: -3px;
+            margin-bottom: 1.5rem;
+            color: #fff;
+        }
+        h1 .line1 {
+            display: block;
+            color: var(--fg);
+            font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+            letter-spacing: 0.5px;
+            font-weight: 500;
+            opacity: .7;
+            margin-bottom: .3rem;
+        }
+        
+        /* ── DYNAMIC COLOR GRADIENT CAPTURE LINK ── */
+        .gradient-text {
+            background: linear-gradient(90deg, #a78bfa 0%, #c026d3 45%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        .hero-desc {
+            max-width: 36rem;
+            margin: 0 auto;
+            color: var(--fg2);
+            font-size: 1.1rem;
+            line-height: 1.625;
+        }
+
+        /* ── BUTTON LINK FLEX GRID HUB ── */
+        .btn-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-width: 28rem;
+            width: 100%;
+            margin: 0 auto;
+            padding-top: 1rem;
+        }
+        @media (min-width: 640px) {
+            .btn-wrapper { flex-direction: row; }
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px 32px;
+            border-radius: 10px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 52px;
+            transition: transform 0.2s, background 0.2s, border-color 0.2s, box-shadow 0.2s;
+        }
+        .btn:hover { transform: translateY(-2px); }
+
+        /* ── CRITICAL CONSTANTLY ACTIVE GLOW BUTTON CONTEXT ── */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--p500), #6366f1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            animation: constantNeonPulse 2s infinite ease-in-out;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--p400), #4f46e5);
+            transform: translateY(-3px) scale(1.02);
+        }
+
+        @keyframes constantNeonPulse {
+            0% {
+                box-shadow: 0 0 12px rgba(124, 58, 237, 0.6), 0 0 4px rgba(192, 38, 211, 0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+                border-color: rgba(167, 139, 250, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 28px rgba(124, 58, 237, 0.95), 0 0 14px rgba(192, 38, 211, 0.7), inset 0 1px 0 rgba(255,255,255,0.4);
+                border-color: rgba(255, 255, 255, 0.9);
+            }
+            100% {
+                box-shadow: 0 0 12px rgba(124, 58, 237, 0.6), 0 0 4px rgba(192, 38, 211, 0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+                border-color: rgba(167, 139, 250, 0.5);
+            }
+        }
+
+        .btn-secondary {
+            background: rgba(124, 58, 237, 0.08);
+            border: 1px solid rgba(124, 58, 237, 0.40);
+            color: var(--fg);
+        }
+        .btn-secondary:hover {
+            border-color: var(--p400);
+            background: rgba(124, 58, 237, 0.18);
+        }
+
+        footer {
+            background: rgba(3, 2, 10, 0.4);
+            border-top: 0px solid rgba(124, 58, 237, 0.15);
+            padding: 1rem 1.5rem;
+            text-align: center;
+            color: var(--fg3);
+            font-family: 'Space Mono', monospace;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cyber-grid-vignette"></div>
+
+    <header>
+        <div class="logo">
+            <a href="index.html" style="display: flex; align-items: center; gap: 10px; cursor: pointer; text-decoration: none;">
+                <img src="logo.png" alt="PrintPanther Emblem" style="height: 42px; width: 42px; object-fit: contain; border-radius: 50%;">
+                <div class="logo-text" style="font-size: 20px; font-weight: 700; color: #f0ebff; letter-spacing: -0.5px;">
+                    Print<span style="color: #a78bfa;">Panther</span>
+                </div>
+            </a>
+        </div>
+        <nav>
+            <a href="index.html" class="active">Home</a>
+            <a href="catalog.html">Catalog</a>
+            <a href="request.html">Custom Request</a>
+            <a id="nav-track-link" href="track.html">Track Order</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="hero-container">
+            <h1>
+                <span class="line1">Welcome to</span>
+                <span class="gradient-text">Print Panther</span>
+            </h1>
+
+            <p class="hero-desc">
+                Layer by layer, high quality parts, built for you
+            </p>
+
+            <div class="btn-wrapper">
+                <a href="catalog.html" class="btn btn-primary">
+                    Browse Catalog
+                </a>
+                <a href="request.html" class="btn btn-secondary">
+                    Custom Request
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2026 PrintPanther</p>
+    </footer>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlEmail = urlParams.get('email') || '';
+        if (urlEmail) {
+            document.getElementById('nav-track-link').href = `track.html?email=${encodeURIComponent(urlEmail)}`;
+        }
+    </script>
+</body>
+</html>

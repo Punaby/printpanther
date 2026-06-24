@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrintPanther — Order Dispatched Successfully</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --p700:#1a0a40;--p600:#2d1070;--p500:#4a1fa8;--p400:#7c3aed;--p300:#a78bfa;--p200:#c4b5fd;
+  --black:#03020a;--surf:#0a0720;--surf2:#110e2e;--surf3:#191540;
+  --fg:#f0ebff;--fg2:#a89bc8;--fg3:#6b5f88;
+  --bdr:rgba(124,58,237,0.20);--bdr2:rgba(124,58,237,0.40);
+  --star1:rgba(255,255,255,0.9);--star2:rgba(180,160,255,0.7);--neb1:rgba(76,29,180,0.18);--neb2:rgba(139,92,246,0.12);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Space Grotesk',sans-serif;background:var(--black);color:var(--fg);min-height:100vh;line-height:1.6;position:relative;display:flex;flex-direction:column;justify-content:space-between}
+
+/* ── STAR FIELD & BACKGROUND SYSTEM ── */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(1px 1px at 10% 12%,var(--star1),transparent),
+    radial-gradient(1.5px 1.5px at 23% 45%,var(--star2),transparent),
+    radial-gradient(1px 1px at 38% 8%,var(--star1),transparent),
+    radial-gradient(1px 1px at 52% 71%,var(--star2),transparent),
+    radial-gradient(2px 2px at 65% 22%,var(--star1),transparent),
+    radial-gradient(1px 1px at 77% 55%,var(--star2),transparent),
+    radial-gradient(1.5px 1.5px at 88% 38%,var(--star1),transparent),
+    radial-gradient(1px 1px at 5% 82%,var(--star2),transparent),
+    radial-gradient(1px 1px at 18% 67%,var(--star1),transparent),
+    radial-gradient(2px 2px at 44% 91%,var(--star2),transparent),
+    radial-gradient(1px 1px at 59% 4%,var(--star1),transparent),
+    radial-gradient(1px 1px at 71% 78%,var(--star2),transparent),
+    radial-gradient(1.5px 1.5px at 82% 14%,var(--star1),transparent),
+    radial-gradient(1px 1px at 93% 60%,var(--star2),transparent),
+    radial-gradient(1px 1px at 31% 33%,var(--star1),transparent);
+}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 50%,var(--neb1),transparent),
+    radial-gradient(ellipse 40% 50% at 20% 80%,var(--neb2),transparent);
+}
+
+header,main,footer{position:relative;z-index:1}
+
+/* ── STICKY NAVIGATION BAR ── */
+header {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(3, 2, 10, 0.92);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--bdr);
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+}
+.logo{display:flex;align-items:center;gap:12px;cursor:pointer;text-decoration:none}
+.logo-text{font-size:20px;font-weight:700;letter-spacing:-0.5px;color:var(--fg)}.logo-text span{color:var(--p300)}
+
+nav ul{list-style:none;display:flex;gap:2rem}
+nav ul a{color:var(--fg2);text-decoration:none;font-size:14px;font-weight:500;cursor:pointer;transition:color .2s}
+nav ul a:hover{color:var(--fg)}
+
+/* ── SUCCESS CONTENT CONTAINER ── */
+main{flex:1;max-width:480px;width:100%;margin:0 auto;padding:6rem 2rem;display:flex;flex-direction:column;align-items:center;justify-content:center}
+
+.succ-icon-box{width:80px;height:80px;background:var(--surf2);border:1px solid var(--bdr2);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem;box-shadow:0 0 30px rgba(124,58,237,0.15);animation:pulse-glow 3s infinite ease-in-out}
+.checkmark-svg {width:36px;height:36px;stroke:#4ade80;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+.ph-text{text-align:center;margin-bottom:2rem}
+.ph-text h2{font-size:2.2rem;font-weight:700;letter-spacing:-1px;line-height:1.2}
+.ph-text h2 span{background:linear-gradient(135deg,#a78bfa 0%,#f0ebff 60%,#7c3aed 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.ph-text p{color:var(--fg2);margin-top:.7rem;font-size:0.95rem}
+
+/* ── TELEMETRY RECEIPT CARD ── */
+.receipt-panel{background:var(--surf);border:1px solid var(--bdr);border-radius:16px;padding:1.25rem 1.5rem;width:100%;margin-bottom:2rem;box-shadow:0 8px 32px rgba(3,2,10,0.4);font-family:'Space Mono',monospace;font-size:13px}
+.receipt-row{display:flex;justify-content:space-between;padding:0.75rem 0}
+.receipt-lbl{color:var(--fg3)}
+.receipt-val{font-weight:700;color:var(--fg)}
+.receipt-val.highlight{color:var(--p300)}
+
+/* ── BUTTON STYLING ── */
+.action-grid{display:flex;gap:1rem;width:100%}
+@media(max-width:400px){.action-grid{flex-direction:column}}
+
+.btn-pri{flex:1;background:linear-gradient(135deg,var(--p500),var(--p400));color:#fff;border:none;padding:14px 20px;border-radius:12px;font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;box-shadow:0 0 20px rgba(124,58,237,0.25);text-align:center;text-decoration:none}
+.btn-pri:hover{transform:translateY(-1px);box-shadow:0 0 30px rgba(124,58,237,0.45)}
+
+.btn-sec{flex:1;background:var(--surf);border:1px solid var(--bdr);color:var(--fg2);padding:14px 20px;border-radius:12px;font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;text-align:center;text-decoration:none}
+.btn-sec:hover{color:var(--fg);background:var(--surf2);border-color:var(--bdr2)}
+
+/* ── ANIMATIONS ── */
+@keyframes pulse-glow{
+  0%,100%{transform:scale(1);box-shadow:0 0 20px rgba(124,58,237,0.15)}
+  50%{transform:scale(1.04);box-shadow:0 0 35px rgba(124,58,237,0.3)}
+}
+
+/* ── FOOTER SYSTEM ── */
+footer{background:rgba(3,2,10,0.6);padding:1.5rem 2rem;text-align:center;font-size:11px;font-family:'Space Mono',monospace;color:var(--fg3);margin-top:auto;width:100%}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="index.html">
+    <img src="logo.png" alt="PrintPanther Emblem" style="height:42px; width:42px; object-fit:contain; border-radius:50%;">
+    <div class="logo-text">Print<span>Panther</span></div>
+  </a>
+  <nav>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="catalog.html">Catalog</a></li>
+      <li><a href="request.html">Custom Request</a></li>
+      <li><a href="track.html" id="nav-track-link">Track Order</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <div class="succ-icon-box">
+    <svg class="checkmark-svg" viewBox="0 0 24 24">
+      <path d="M20 6L9 17l-5-5" />
+    </svg>
+  </div>
+
+  <div class="ph-text">
+    <h2><span>Order Logged!</span></h2>
+    <p>You will receive your order in 3-5 business days.</p>
+  </div>
+
+  <div class="receipt-panel">
+    <div class="receipt-row">
+      <span class="receipt-lbl">Fulfillment Mode:</span>
+      <span class="receipt-val highlight">Locker Delivery</span>
+    </div>
+  </div>
+
+  <div class="action-grid">
+    <button onclick="goToTrackingTerminal()" class="btn-pri">Track Live Progress</button>
+    <a href="catalog.html" class="btn-sec">Return to Shop</a>
+  </div>
+</main>
+
+<footer>
+  <p>© 2026 PrintPanther</p>
+</footer>
+
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  const studentEmail = urlParams.get('email') || '';
+
+  const trackLink = document.getElementById('nav-track-link');
+
+  if (studentEmail && trackLink) {
+    trackLink.href = `track.html?email=${encodeURIComponent(studentEmail)}`;
+  }
+
+  function goToTrackingTerminal() {
+    if (studentEmail) {
+      window.location.href = `track.html?email=${encodeURIComponent(studentEmail)}`;
+    } else {
+      window.location.href = 'track.html';
+    }
+  }
+</script>
+</body>
+</html>

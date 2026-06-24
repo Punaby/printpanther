@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrintPanther | Fidget Catalog</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --p700: #1a0a40; --p600: #2d1070; --p500: #4a1fa8; --p400: #7c3aed; --p300: #a78bfa; --p200: #c4b5fd;
+            --black: #03020a; --surf: #0a0720; --surf2: #110e2e; --surf3: #191540;
+            --fg: #f0ebff; --fg2: #a89bc8; --fg3: #6b5f88;
+            --bdr: rgba(124, 58, 237, 0.20); --bdr2: rgba(124, 58, 237, 0.40);
+            --star1: rgba(255, 255, 255, 0.9); --star2: rgba(180, 160, 255, 0.7);
+            --neb1: rgba(76, 29, 180, 0.15); --neb2: rgba(139, 92, 246, 0.10);
+        }
+        
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--black); /* Restored to your original dark background */
+            color: var(--fg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* ── SPACE BACKGROUND STARFIELD & NEBULAE ── */
+        body::before {
+            content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+            background:
+                radial-gradient(1px 1px at 10% 12%, var(--star1), transparent),
+                radial-gradient(1.5px 1.5px at 23% 45%, var(--star2), transparent),
+                radial-gradient(1px 1px at 38% 8%, var(--star1), transparent),
+                radial-gradient(1px 1px at 52% 71%, var(--star2), transparent),
+                radial-gradient(2px 2px at 65% 22%, var(--star1), transparent),
+                radial-gradient(1px 1px at 77% 55%, var(--star2), transparent),
+                radial-gradient(1.5px 1.5px at 88% 38%, var(--star1), transparent),
+                radial-gradient(1px 1px at 5% 82%, var(--star2), transparent);
+        }
+        body::after {
+            content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+            background:
+                radial-gradient(ellipse 70% 40% at 20% 50%, var(--neb1), transparent),
+                radial-gradient(ellipse 50% 60% at 80% 30%, var(--neb2), transparent);
+        }
+
+        header, main, footer { position: relative; z-index: 1; }
+
+        /* ── CLEAN NAV BAR ── */
+        header {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(3, 2, 10, 0.92);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--bdr);
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; cursor: pointer; }
+        .logo-box { background: var(--p500); color: #fff; font-weight: 900; padding: 6px 10px; border-radius: 6px; font-size: 16px; letter-spacing: 1px; }
+        .logo-text { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; color: var(--fg); }
+        .logo-text span { color: var(--p300); }
+        
+        nav { display: flex; gap: 2rem; align-items: center; }
+        nav a { color: var(--fg2); text-decoration: none; font-size: 14px; font-weight: 500; transition: color .2s; }
+        nav a:hover { color: var(--fg); }
+        nav a.active { color: var(--p300); font-weight: 700; }
+
+        /* ── FIXED GLOWING FLOATING CART TOGGLE (OUTSIDE OF NAVBAR) ── */
+        .cart-toggle-trigger {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 400;
+            background: var(--surf3);
+            border: 2px solid var(--p400);
+            color: #fff;
+            padding: 14px 20px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Space Mono', monospace;
+            box-shadow: 0 0 15px rgba(124, 58, 237, 0.4);
+            transition: all 0.2s ease-in-out;
+        }
+        .cart-toggle-trigger:hover {
+            background: var(--p500);
+            border-color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px rgba(167, 139, 250, 0.7);
+        }
+        .cart-badge {
+            background: #f87171;
+            color: white;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+
+        /* ── CORE STORE LAYOUT ── */
+        main {
+            padding: 3rem 2rem;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            flex-grow: 1;
+        }
+
+        /* Gradient applied directly to the text here */
+        .heading-block h2 { 
+            font-size: 2.5rem; 
+            font-weight: 700; 
+            letter-spacing: -0.5px; 
+            margin-bottom: 1.5rem; 
+            background: linear-gradient(135deg, #a78bfa 0%, #e0d4ff 45%, #7c3aed 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: inline-block;
+        }
+
+        /* FULL WIDTH SEARCH INPUT CONTAINER */
+        .search-container { position: relative; margin-bottom: 2rem; width: 100%; }
+        .search-input {
+            width: 100%; background: var(--surf); border: 1px solid var(--bdr);
+            color: var(--fg); padding: 14px 18px; border-radius: 12px; font-size: 14px;
+            font-family: 'Space Mono', monospace; outline: none; transition: all 0.2s;
+        }
+        .search-input:focus { border-color: var(--p400); box-shadow: 0 0 15px rgba(124,58,237,0.25); }
+
+        /* ── PRODUCT CARDS GRID ── */
+        .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+        .product-card {
+            background: var(--surf); border: 1px solid var(--bdr); border-radius: 16px;
+            padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+        }
+        .product-card:hover { 
+            transform: translateY(-4px); 
+            border-color: var(--bdr2); 
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.3), 0 0 5px rgba(167, 139, 250, 0.15);
+        }
+        .img-container {
+            height: 180px; background: var(--surf2); border: 1px solid rgba(124,58,237,0.1);
+            border-radius: 12px; margin-bottom: 1rem; overflow: hidden; display: flex; align-items: center; justify-content: center;
+        }
+        .img-container img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .card-meta { display: flex; justify-content: space-between; align-items: start; gap: 1rem; margin-bottom: 0.5rem; }
+        .card-title { font-size: 18px; font-weight: 700; color: var(--fg); }
+        .card-price-badge {
+            background: var(--surf3); border: 1px solid var(--bdr); color: var(--p200);
+            font-family: 'Space Mono', monospace; font-size: 12px; padding: 4px 8px; border-radius: 6px; white-space: nowrap;
+        }
+        .card-desc { color: var(--fg2); font-size: 13px; line-height: 1.5; margin-bottom: 1.25rem; }
+
+        /* ── BUTTON STYLING ── */
+        .btn-action {
+            width: 100%; background: var(--p500); color: #fff; border: none; padding: 12px;
+            border-radius: 10px; font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 600;
+            cursor: pointer; transition: background 0.2s, box-shadow 0.2s; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .btn-action:hover { background: var(--p400); box-shadow: 0 0 15px rgba(124, 58, 237, 0.4); }
+        .btn-action:disabled { background: var(--surf3); color: var(--fg3); cursor: not-allowed; box-shadow: none; }
+
+        /* ── CUSTOMIZER STAGE AREA ── */
+        .back-link { color: var(--p300); font-size: 12px; font-family: 'Space Mono', monospace; text-transform: uppercase; text-decoration: none; cursor: pointer; display: inline-block; margin-bottom: 0.5rem; }
+        .back-link:hover { text-decoration: underline; }
+        
+        .customizer-box { background: var(--surf); border: 1px solid var(--bdr2); border-radius: 20px; padding: 2rem; display: flex; flex-direction: column; gap: 1.5rem; }
+        
+        .preview-wrapper {
+            position: relative; height: 240px; background: var(--black); border: 1px solid var(--bdr);
+            border-radius: 14px; overflow: hidden; display: flex; align-items: center; justify-content: center; max-width: 400px; margin: 0 auto; width: 100%;
+        }
+        .preview-wrapper img { width: 100%; height: 100%; object-fit: cover; transition: filter 0.3s ease; }
+        .image-tint-overlay {
+            position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color; opacity: 0.6; transition: background-color 0.3s ease;
+        }
+
+        .section-label { font-family: 'Space Mono', monospace; font-size: 11px; text-transform: uppercase; color: var(--p300); letter-spacing: 1px; margin-bottom: 0.75rem; display: block; }
+        .layer-options-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+        .layer-btn {
+            background: var(--surf2); border: 1px solid var(--bdr); border-radius: 12px; padding: 12px;
+            color: var(--fg2); text-align: left; cursor: pointer; transition: all 0.2s;
+        }
+        .layer-btn.active { background: var(--p500); border-color: #fff; color: #fff; }
+        .layer-btn span { display: block; }
+        .layer-title { font-size: 13px; font-weight: 600; }
+        .layer-sub { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--fg3); margin-top: 2px; }
+        .layer-btn.active .layer-sub { color: var(--p200); }
+
+        .swatch-picker { display: flex; flex-wrap: wrap; gap: 10px; background: rgba(3,2,10,0.4); padding: 1rem; border-radius: 12px; border: 1px solid var(--bdr); min-height: 56px; align-items: center; }
+        .swatch-node {
+            width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s; display: flex; align-items: center; justify-content: center; padding: 2px;
+        }
+        .swatch-node:hover { transform: scale(1.1); }
+        .swatch-color-inner { width: 100%; height: 100%; border-radius: 50%; border: 1px solid rgba(255,255,255,0.1); }
+
+        .metrics-footer { border-top: 1px solid var(--bdr); padding-top: 1.25rem; display: flex; justify-content: space-between; align-items: center; }
+        .metric-readouts { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--fg2); display: flex; flex-direction: column; gap: 4px; }
+        .metric-readouts span { color: var(--fg); font-weight: 700; }
+        .price-output { text-align: right; }
+        .price-label { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--fg3); text-transform: uppercase; display: block; }
+        .price-val { font-family: 'Space Mono', monospace; font-size: 24px; font-weight: 700; color: #4ade80; }
+
+        /* ── NON-BLOCKING SLIDEOUT CART OVERLAY PANEL ── */
+        .cart-modal-backdrop {
+            position: fixed; inset: 0; 
+            background: rgba(3, 2, 10, 0.3);
+            backdrop-filter: blur(2px);
+            z-index: 500; display: flex; justify-content: flex-end; opacity: 1; transition: opacity 0.2s ease;
+            pointer-events: none; 
+        }
+        .cart-panel { 
+            width: 100%; max-width: 440px; height: 100%; background: rgba(10, 7, 32, 0.95);
+            border-left: 1px solid var(--bdr2); padding: 2rem; display: flex; flex-direction: column; 
+            justify-content: space-between; position: relative; box-shadow: -10px 0 30px rgba(0,0,0,0.6);
+            pointer-events: auto; 
+            backdrop-filter: blur(15px);
+        }
+        .cart-close-btn {
+            position: absolute; top: 1.5rem; right: 1.5rem; background: none; border: none;
+            color: var(--fg2); font-size: 20px; cursor: pointer; transition: color 0.2s;
+        }
+        .cart-close-btn:hover { color: #fff; }
+        .cart-title-row { font-size: 18px; font-weight: 700; color: var(--p300); border-bottom: 1px solid var(--bdr); padding-bottom: 0.75rem; margin-bottom: 1rem; }
+        .cart-items-list { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.5rem; overflow-y: auto; max-height: 35vh; }
+        .cart-empty-msg { color: var(--fg3); font-style: italic; font-size: 12px; }
+        
+        .cart-item-node { display: flex; justify-content: space-between; align-items: start; background: rgba(3,2,10,0.5); border: 1px solid var(--bdr); padding: 10px; border-radius: 10px; font-size: 13px; }
+        .cart-item-info p { font-weight: 600; color: var(--fg); }
+        .cart-item-subtext { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--p300); margin-top: 2px; }
+        .cart-item-actions { display: flex; align-items: center; gap: 12px; margin-left: 10px; }
+        .cart-item-price { font-family: 'Space Mono', monospace; color: var(--fg2); }
+        .cart-item-purge { background: none; border: none; color: #f87171; cursor: pointer; font-size: 14px; font-weight: bold; }
+
+        .cart-total-banner { display: flex; justify-content: space-between; align-items: center; background: var(--black); border: 1px solid var(--bdr); padding: 12px; border-radius: 12px; font-family: 'Space Mono', monospace; margin-bottom: 1rem; }
+        .total-banner-label { font-size: 11px; color: var(--fg2); text-transform: uppercase; font-weight: 700; }
+        .total-banner-val { font-size: 18px; font-weight: 700; color: #4ade80; }
+
+        /* ── CHECKOUT FORM CONTROLS ── */
+        .checkout-form { border-top: 1px solid var(--bdr); padding-top: 1rem; display: flex; flex-direction: column; gap: 0.6rem; overflow-y: auto; }
+        .input-group { display: flex; flex-direction: column; gap: 4px; }
+        .input-group label { font-size: 11px; text-transform: uppercase; color: var(--fg2); font-weight: 700; }
+        .input-group label span { color: #f87171; }
+        .cyber-input {
+            width: 100%; background: var(--black); border: 1px solid var(--bdr); color: var(--fg);
+            padding: 8px 10px; border-radius: 8px; font-size: 13px; font-family: 'Space Grotesk', sans-serif; outline: none;
+        }
+        .cyber-input:focus { border-color: var(--p500); }
+
+        footer { background: rgba(3,2,10,0.6); border-top: 0px solid var(--surf2); padding: 1.5rem; text-align: center; color: var(--fg3); font-family: 'Space Mono', monospace; font-size: 11px; }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <header>
+       <a href="index.html" style="display: flex; align-items: center; gap: 10px; cursor: pointer; text-decoration: none;"> <img src="logo.png" alt="PrintPanther Emblem" style="height: 42px; width: 42px; object-fit: contain; border-radius: 50%;">
+    
+    <div class="logo-text" style="font-size: 20px; font-weight: 700; color: #f0ebff; letter-spacing: -0.5px;">
+        Print<span style="color: #a78bfa;">Panther</span>
+    </div>
+        </a>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="catalog.html" class="active">Catalog</a>
+            <a href="request.html">Custom Request</a>
+            <a id="nav-track-link" href="track.html">Track Order</a>
+        </nav>
+    </header>
+
+    <button onclick="toggleOrderCartPanel(true)" class="cart-toggle-trigger">
+        Shopping Cart <span id="cart-counter-badge" class="cart-badge">0</span>
+    </button>
+
+    <main>
+        <div id="view-catalog-stage">
+            <div class="heading-block">
+                <h2>The Fidget Collection</h2>
+            </div>
+            <div class="search-container">
+                <input type="text" id="catalog-search" oninput="handleCatalogSearch(this.value)" placeholder="Search the catalog..." class="search-input">
+            </div>
+
+            <div id="catalog-grid" class="catalog-grid">
+                <p style="color: var(--fg3); font-style: italic; font-size: 13px; font-family: 'Space Mono', monospace;">Connecting to database matrix grids...</p>
+            </div>
+        </div>
+
+        <div id="view-customizer-stage" class="hidden">
+            <div style="margin-bottom: 1.5rem;">
+                <a onclick="abortCustomizerContext()" class="back-link">← Back to Blueprints</a>
+                <h2 id="cust-header-title" style="font-size: 1.75rem; font-weight: 700;">Configure Asset Matrix</h2>
+            </div>
+
+            <div class="customizer-box">
+                <div class="preview-wrapper">
+                    <img id="cust-preview-image" src="" alt="Staged Asset Blueprint">
+                    <div id="cust-image-tint" class="image-tint-overlay"></div>
+                </div>
+
+                <div>
+                    <span class="section-label">1. Select Polymer Compound</span>
+                    <div class="layer-options-grid">
+                        <button id="layer-btn-PLA" onclick="switchCustomizerLayer('PLA')" class="layer-btn">
+                            <span class="layer-title">Standard Glossy</span>
+                            <span class="layer-sub">PLA</span>
+                        </button>
+                        <button id="layer-btn-PETG" onclick="switchCustomizerLayer('PETG')" class="layer-btn">
+                            <span class="layer-title">Xtra Tough</span>
+                            <span class="layer-sub">PETG</span>
+                        </button>
+                        <button id="layer-btn-TPU" onclick="switchCustomizerLayer('TPU')" class="layer-btn">
+                            <span class="layer-title">Flex</span>
+                            <span class="layer-sub">TPU</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <span class="section-label">2. Aesthetic Color Swatch Allocation</span>
+                    <div id="swatch-color-picker-target" class="swatch-picker"></div>
+                </div>
+
+                <div class="metrics-footer">
+                    <div>
+                        </div>
+                    <div class="price-output">
+                        <span class="price-label">Price:</span>
+                        <span id="cust-calculated-total" class="price-val">$0.00</span>
+                    </div>
+                </div>
+
+                <button id="commit-build-btn" disabled onclick="commitCustomizedBuildToCart()" class="btn-action">
+                    Add Customized Item to Cart
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <div id="cart-modal-overlay" class="cart-modal-backdrop hidden">
+        <div class="cart-panel">
+            <button onclick="toggleOrderCartPanel(false)" class="cart-close-btn">✕</button>
+            
+            <div>
+                <h3 class="cart-title-row">Shopping Cart</h3>
+                <ul id="cart-items" class="cart-items-list">
+                    <li id="empty-cart-msg" class="cart-empty-msg">Your cart is empty. Choose a blueprint model item above to initialize layers.</li>
+                </ul>
+
+                <div id="cart-total-container" class="hidden total-banner-wrapper">
+                    <div class="cart-total-banner">
+                        <span class="total-banner-label">Total Amount Due:</span>
+                        <span id="cart-total-price" class="total-banner-val">$0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="checkout-section" class="hidden">
+                <form onsubmit="processCheckout(event)" class="checkout-form">
+                    <div class="input-group">
+                        <label>Your Name <span>*</span></label>
+                        <input type="text" id="cust-name" required placeholder="First & Last Name" class="cyber-input">
+                    </div>
+                    <div class="input-group">
+                        <label>Locker Number <span>*</span></label>
+                        <input type="text" id="cust-locker" required placeholder="Crone MS students only" class="cyber-input">
+                    </div>
+                    <div class="input-group">
+                        <label>Who referred you?</label>
+                        <input type="text" id="cust-referral" placeholder="Salesperson name (Optional)" class="cyber-input">
+                    </div>
+                    <div class="input-group">
+                        <label>School Email Account <span>*</span></label>
+                        <input type="email" id="cust-email" required placeholder="username@k12.ipsd.org" class="cyber-input">
+                    </div>
+                    <button type="submit" class="btn-action" style="margin-top: 0.5rem; background: linear-gradient(135deg, var(--p600), var(--p500));">
+                        Submit Order Checkout 📦
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 PrintPanther </p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.43.4/dist/umd/supabase.js"></script>
+    <script>
+        const SUPABASE_URL = "https://uvwbanlclvztessbyedp.supabase.co"; 
+        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2d2JhbmxjbHZ6dGVzc2J5ZWRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3MDAwNTgsImV4cCI6MjA5NzI3NjA1OH0.AGpmUKEhYXYwugKTfY1edVB58g_CU0NobTv-g5bsuqs";
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let cachedProducts = [];
+        let cachedInventoryColors = [];
+        let cart = [];
+
+        let localConfigContext = {
+            targetProduct: null,
+            chosenLayer: 'PLA',
+            chosenColorMeta: null,
+            computedPrice: 0.00,
+            costPerGramAtSale: 0.00
+        };
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlEmail = urlParams.get('email') || '';
+        if (urlEmail) {
+            document.getElementById('nav-track-link').href = `track.html?email=${encodeURIComponent(urlEmail)}`;
+        }
+
+        function toggleOrderCartPanel(forceOpenStatus) {
+            const overlay = document.getElementById('cart-modal-overlay');
+            if (forceOpenStatus) {
+                overlay.classList.remove('hidden');
+            } else {
+                overlay.classList.add('hidden');
+            }
+        }
+
+        async function initRemotePipelineSync() {
+            try {
+                const { data: dbProducts } = await supabase.from('products').select('*');
+                const { data: dbInventory } = await supabase.from('material_inventory').select('*');
+                
+                cachedProducts = dbProducts || [];
+                cachedInventoryColors = dbInventory || [];
+
+                populateStorefrontGrid(cachedProducts);
+            } catch (err) {
+                console.error("Pipeline Sync Error:", err);
+            }
+        }
+
+        function populateStorefrontGrid(productsToRender) {
+            const container = document.getElementById('catalog-grid');
+            container.innerHTML = '';
+
+            if (productsToRender.length === 0) {
+                container.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--fg3); font-size: 13px; font-style: italic; padding: 2rem 0;">No blueprints found matching your search query.</p>`;
+                return;
+            }
+
+            productsToRender.forEach((product) => {
+                const card = document.createElement('div');
+                card.className = "product-card";
+                
+                const title = product.name || "Custom Fidget Asset";
+                const textDesc = product.desc || "3D Printed blueprint asset.";
+                const mediaUrl = product.image || "https://placehold.co/400x300?text=PrintPanther";
+                
+                const plaRow = cachedInventoryColors.find(i => i.material === 'PLA') || { retail_per_gram: 0.0600 };
+                const baseGrams = parseFloat(product.weight_grams || 0);
+                const baseHours = parseFloat(product.print_hours || 0);
+                const estimatedBasePrice = (baseGrams * plaRow.retail_per_gram) + (baseHours * 1.00);
+
+                card.innerHTML = `
+                    <div>
+                        <div class="img-container">
+                            <img src="${mediaUrl}" alt="${title}" onerror="this.src='https://placehold.co/400x300?text=PrintPanther'">
+                        </div>
+                        <div class="card-meta">
+                            <h4 class="card-title">${title}</h4>
+                            <span class="card-price-badge">Est. $${estimatedBasePrice.toFixed(2)}</span>
+                        </div>
+                        <p class="card-desc">${textDesc}</p>
+                    </div>
+                    <button onclick="launchCustomizerContext(${product.id})" class="btn-action">
+                        Customize Item
+                    </button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function handleCatalogSearch(queryText) {
+            const cleanQuery = queryText.toLowerCase().trim();
+            const filtered = cachedProducts.filter(product => {
+                return (product.name || '').toLowerCase().includes(cleanQuery) || 
+                       (product.desc || '').toLowerCase().includes(cleanQuery);
+            });
+            populateStorefrontGrid(filtered);
+        }
+
+        function launchCustomizerContext(itemId) {
+            const selectedItem = cachedProducts.find(p => p.id === itemId);
+            if (!selectedItem) return;
+
+            localConfigContext.targetProduct = selectedItem;
+            localConfigContext.chosenLayer = 'PLA';
+            localConfigContext.chosenColorMeta = null;
+
+            document.getElementById('view-catalog-stage').classList.add('hidden');
+            document.getElementById('view-customizer-stage').classList.remove('hidden');
+
+            document.getElementById('cust-header-title').textContent = `Modify Design: ${selectedItem.name}`;
+            document.getElementById('cust-preview-image').src = selectedItem.image || 'https://placehold.co/400x300?text=PrintPanther';
+            
+            document.getElementById('cust-metric-grams').textContent = `${selectedItem.weight_grams}g`;
+            document.getElementById('cust-metric-hours').textContent = `${selectedItem.print_hours} hrs`;
+
+            refreshCustomizationWorkspace();
+        }
+
+        function abortCustomizerContext() {
+            document.getElementById('view-customizer-stage').classList.add('hidden');
+            document.getElementById('view-catalog-stage').classList.remove('hidden');
+            localConfigContext.targetProduct = null;
+            document.getElementById('cust-image-tint').style.backgroundColor = 'transparent';
+        }
+
+        function switchCustomizerLayer(layerLabel) {
+            localConfigContext.chosenLayer = layerLabel;
+
+            ['PLA', 'PETG', 'TPU'].forEach(key => {
+                const elementNode = document.getElementById(`layer-btn-${key}`);
+                if (key === layerLabel) {
+                    elementNode.className = "layer-btn active";
+                } else {
+                    elementNode.className = "layer-btn";
+                }
+            });
+
+            refreshCustomizationWorkspace();
+        }
+
+        function refreshCustomizationWorkspace() {
+            const context = localConfigContext;
+            if (!context.targetProduct) return;
+
+            const targetedMaterials = cachedInventoryColors.filter(m => m.material === context.chosenLayer);
+            
+            let activeRetailRate = 0.0600; 
+            let activeCostRate = 0.0200;
+            
+            if(targetedMaterials.length > 0) {
+                activeRetailRate = parseFloat(targetedMaterials[0].retail_per_gram || 0.0600);
+                activeCostRate = parseFloat(targetedMaterials[0].cost_per_gram || 0.0200);
+            }
+
+            const objectWeight = parseFloat(context.targetProduct.weight_grams || 0);
+            const executionHours = parseFloat(context.targetProduct.print_hours || 0);
+            const formulaOutputTotal = (objectWeight * activeRetailRate) + (executionHours * 1.00);
+
+            context.computedPrice = formulaOutputTotal;
+            context.costPerGramAtSale = activeCostRate;
+
+            document.getElementById('cust-calculated-total').textContent = `$${formulaOutputTotal.toFixed(2)}`;
+
+            const interfaceTarget = document.getElementById('swatch-color-picker-target');
+            const commitBtn = document.getElementById('commit-build-btn');
+            
+            const availableSpools = targetedMaterials.filter(spool => spool.weight_grams > 0);
+
+            if (availableSpools.length === 0) {
+                interfaceTarget.innerHTML = `<p style="font-size: 11px; font-family:'Space Mono',monospace; color:#f87171; font-style:italic;">Out of stock for this material selection.</p>`;
+                context.chosenColorMeta = null;
+                commitBtn.disabled = true;
+                document.getElementById('cust-image-tint').style.backgroundColor = 'transparent';
+                return;
+            }
+
+            interfaceTarget.innerHTML = availableSpools.map((spool) => `
+                <button onclick="selectSwatchNodeValue('${spool.color_name}', '${spool.hex_code}', this)" 
+                        title="${spool.color_name}"
+                        class="swatch-node">
+                    <span class="swatch-color-inner" style="background-color: ${spool.hex_code};"></span>
+                </button>
+            `).join('');
+
+            const interactiveNodeButtons = interfaceTarget.querySelectorAll('button');
+            if (interactiveNodeButtons.length > 0) {
+                selectSwatchNodeValue(availableSpools[0].color_name, availableSpools[0].hex_code, interactiveNodeButtons[0]);
+            }
+        }
+
+        function selectSwatchNodeValue(nameString, rawHexCode, elementRef) {
+            document.querySelectorAll('#swatch-color-picker-target .swatch-node').forEach(btn => {
+                btn.style.borderColor = 'transparent';
+            });
+            
+            const commitBtn = document.getElementById('commit-build-btn');
+            const tintOverlay = document.getElementById('cust-image-tint');
+
+            if (elementRef) {
+                elementRef.style.borderColor = '#fff'; 
+                localConfigContext.chosenColorMeta = { name: nameString, hex: rawHexCode };
+                commitBtn.disabled = false;
+                tintOverlay.style.backgroundColor = rawHexCode;
+            } else {
+                localConfigContext.chosenColorMeta = null;
+                commitBtn.disabled = true;
+                tintOverlay.style.backgroundColor = 'transparent';
+            }
+        }
+
+        function commitCustomizedBuildToCart() {
+            const context = localConfigContext;
+            if (!context.targetProduct || !context.chosenColorMeta) {
+                alert("Execution halt: Select color swatch configuration before committing.");
+                return;
+            }
+
+            const displayLabelText = `${context.chosenLayer} (${context.chosenColorMeta.name})`;
+
+            cart.push({
+                name: context.targetProduct.name,
+                material: displayLabelText,
+                price: context.computedPrice,
+                grams: context.targetProduct.weight_grams,
+                hours: context.targetProduct.print_hours,
+                baseType: context.chosenLayer,
+                costPerGram: context.costPerGramAtSale
+            });
+
+            syncCartDisplayMatrix();
+            abortCustomizerContext();
+        }
+
+        function syncCartDisplayMatrix() {
+            const listing = document.getElementById('cart-items');
+            const checkoutPane = document.getElementById('checkout-section');
+            const aggregateBox = document.getElementById('cart-total-container');
+            const totalDisplay = document.getElementById('cart-total-price');
+            const badgeCounter = document.getElementById('cart-counter-badge');
+            
+            badgeCounter.innerText = cart.length;
+            listing.innerHTML = '';
+            
+            if(cart.length === 0) {
+                listing.innerHTML = `<li id="empty-cart-msg" class="cart-empty-msg">Your cart is empty.</li>`;
+                checkoutPane.className = "hidden";
+                aggregateBox.className = "hidden";
+                return;
+            }
+
+            checkoutPane.classList.remove('hidden');
+            aggregateBox.classList.remove('hidden');
+            
+            let computingSum = 0;
+            cart.forEach((element, posIndex) => {
+                computingSum += element.price;
+                const nodeItem = document.createElement('li');
+                nodeItem.className = "cart-item-node";
+                nodeItem.innerHTML = `
+                    <div class="cart-item-info">
+                        <p>${element.name}</p>
+                        <div class="cart-item-subtext">${element.material} - ${element.grams}g</div>
+                    </div>
+                    <div class="cart-item-actions">
+                        <span class="cart-item-price">$${element.price.toFixed(2)}</span>
+                        <button onclick="purgeCartItemIndex(${posIndex})" class="cart-item-purge">✕</button>
+                    </div>
+                `;
+                listing.appendChild(nodeItem);
+            });
+            totalDisplay.innerText = `$${computingSum.toFixed(2)}`;
+        }
+
+        function purgeCartItemIndex(targetIdx) {
+            cart.splice(targetIdx, 1);
+            syncCartDisplayMatrix();
+        }
+
+        async function processCheckout(evt) {
+            evt.preventDefault();
+            
+            const name = document.getElementById('cust-name').value.trim();
+            const locker = document.getElementById('cust-locker').value.trim();
+            const referral = document.getElementById('cust-referral').value.trim() || "Direct Link";
+            const email = document.getElementById('cust-email').value.trim().toLowerCase();
+
+            if (!name || !locker || !email) {
+                alert("Field validation constraints failed.");
+                return;
+            }
+
+            const databaseInsertPayloadRows = cart.map(item => ({
+                name,
+                locker,
+                email,
+                type: "catalog",
+                item: item.name,
+                material: item.material,
+                price: item.price,
+                referral,
+                status: "Received",
+                ordered_grams: item.grams,
+                ordered_hours: item.hours,
+                material_base_type: item.baseType,
+                cost_per_gram_at_sale: item.costPerGram
+            }));
+
+            try {
+                const { error } = await supabase.from('orders').insert(databaseInsertPayloadRows);
+                if (error) throw error;
+
+                window.location.href = `success.html?email=${encodeURIComponent(email)}`;
+            } catch (failErr) {
+                console.error(failErr);
+                alert(`Checkout configuration error: ${failErr.message || "Unknown database validation trace context."}`);
+            }
+        }
+
+        initRemotePipelineSync();
+    </script>
+</body>
+</html>
